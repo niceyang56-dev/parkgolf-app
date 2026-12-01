@@ -189,6 +189,56 @@ button {
     홈 화면에 바로가기 추가 ▼
   </button>
 
+    <!-- 2026.12.01 홈 화면 바로가기 추가 권장 안내 -->
+  <div id="shortcutRecommend"
+       style="
+         margin-top:14px;
+         padding:12px 6px;
+         background:#FFF3CD;
+         border:1px solid #E5C76B;
+         border-radius:12px;
+         text-align:center;
+         word-break:keep-all;
+       ">
+
+    <div style="
+      color:#A00000;
+      font-size:18px;
+      font-weight:700;
+      margin-bottom:10px;
+    ">
+      📌 홈 화면 바로가기 추가 권장
+    </div>
+
+    <img src="./parkgolf-entry-192.png"
+         alt="대회 참가 신청 아이콘"
+         style="
+           width:48px;
+           height:48px;
+           border-radius:9px;
+           margin-bottom:6px;
+         ">
+
+    <div style="
+      color:#333333;
+      font-size:17px;
+      line-height:1.6;
+      font-weight:500;
+    ">
+      한 번만 추가해 놓으시면<br>
+      카톡이나 밴드를 찾을 필요 없이<br>
+
+      <b style="color:#005BBB;">
+        참가 신청 · 조회 · 수정 · 취소<br>
+        참가비 입금 확인까지
+      </b><br>
+
+      홈 화면 아이콘 터치 한 번으로<br>
+      편리하게 이용하실 수 있습니다.
+    </div>
+
+  </div>    
+
   <div class="guide" id="installGuide">
 
     <div class="guide-title" id="guideTitle">
@@ -426,13 +476,17 @@ function browserType() {
 
 /**************************************************
  * 안내창 표시
- * 2026.11.26 펼치기 버튼 숨김 개선
+ * 2026.12.01 권장 안내문 숨김 기능 추가
  **************************************************/
 
 function showGuide() {
 
   const guide = document.getElementById("installGuide");
   const btn = document.getElementById("guideBtn");
+
+  // 2026.12.01 권장 안내문 숨김
+  document.getElementById("shortcutRecommend")
+    .style.display = "none";
 
   guide.classList.add("show");
 
@@ -444,9 +498,10 @@ function showGuide() {
   btn.setAttribute("aria-expanded","true");
 
 }
-
+      
 /**************************************************
  * 안내창 열기 / 닫기
+ * 2026.12.01 권장 안내문 표시 제어 추가
  **************************************************/
 
 function toggleGuide() {
@@ -455,6 +510,10 @@ function toggleGuide() {
   const btn = document.getElementById("guideBtn");
 
   const opened = guide.classList.toggle("show");
+
+  // 2026.12.01 권장 안내문 표시 제어
+  document.getElementById("shortcutRecommend")
+    .style.display = opened ? "none" : "block";
 
   btn.textContent = opened
     ? "홈 화면에 바로가기 추가 ▲"
@@ -758,7 +817,10 @@ function completeShortcut() {
 }
 
 /**************************************************
- * 2026.11.26 완료 확인 후 안내창 닫기
+ * 2026.12.01 바로가기 추가 완료 확인
+ * - 최초 화면 버튼 복원
+ * - 권장 안내문 다시 표시
+ * - 기존 동작 유지
  **************************************************/
 
 function closeShortcutGuide() {
@@ -777,12 +839,22 @@ function closeShortcutGuide() {
   // 완료 확인 후 최초 버튼 복원
   btn.style.display = "block";
 
+  // 2026.12.01 권장 안내문 다시 표시
+  document.getElementById("shortcutRecommend")
+    .style.display = "block";
+
 }
 
 /**************************************************
  * 핵심 개선 ③
  * 화면 초기화
- * 2026.11.26
+ * 2026.12.01 최초 접속 화면 통일
+ * ------------------------------------------------
+ * - 카카오톡·밴드 최초 접속 화면 통일
+ * - 바로가기 추가 ▼ 버튼 표시
+ * - 권장 안내문 최초 화면에 표시
+ * - 기존 바로가기 실행 기능 유지
+ * - 기존 주소 준비 완료 기능 유지
  **************************************************/
 
 function initializePage() {
@@ -809,21 +881,6 @@ function initializePage() {
 
   }
 
-  // 밴드 내부 브라우저
-  if (type === "band") {
-
-    const btn = document.getElementById("guideBtn");
-
-    // 밴드 안내 화면에서 버튼 숨김
-    btn.style.display = "none";
-
-    updateGuide();
-    showGuide();
-
-    return;
-
-  }
-
   // 바로가기 주소 준비 완료
   if (
     params.get("home") === "1" &&
@@ -837,9 +894,17 @@ function initializePage() {
 
   }
 
-  // 일반 접속
+  // 브라우저별 안내문 준비
   updateGuide();
 
+  // 2026.12.01 카카오톡·밴드 최초 화면 유지
+  if (type === "band" || type === "inapp") {
+
+    return;
+
+  }
+
+  // 일반 브라우저 및 등록 준비 화면
   if (
     type === "samsung" ||
     type === "chrome" ||
