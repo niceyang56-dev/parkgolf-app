@@ -346,6 +346,30 @@ const EVENT_KEY = "PG_LAST_EVENT_ID";
 let shortcutReady = false;
 
 /**************************************************
+ * 2026.12.02 대회명 버튼 자동 표시
+ * - 카카오톡·밴드 대회별 접속 시 대회명 표시
+ * - 대회명이 없으면 기존 문구 유지
+ **************************************************/
+
+function updateEventButtonName() {
+
+  const params = new URLSearchParams(location.search);
+
+  const eventName =
+    (params.get("eventName") || "").trim();
+
+  const btn =
+    document.getElementById("openEventBtn");
+
+  if (!btn) return;
+
+  btn.textContent = eventName
+    ? eventName.replace(/\s*참가 신청$/, "") + " 열기"
+    : "참가 신청 화면 열기";
+
+}      
+
+/**************************************************
  * 대회ID 확인
  **************************************************/
 
@@ -945,7 +969,7 @@ window.addEventListener("pageshow",function(event) {
   const btn = document.getElementById("openEventBtn");
 
   btn.disabled = false;
-  btn.textContent = "참가 신청 화면 열기";
+  updateEventButtonName();
 
   document.getElementById("loadingNote")
     .style.display = "none";
